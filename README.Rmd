@@ -18,63 +18,45 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 <!-- badges: end -->
 
-This package provides functions to query a CPRD Aurum database on a local or remote MySQL server. It uses the dbplyr package (part of the tidyverse) to translate dplyr code into SQL. Analyses and outputs are run/stored on the remote server.
+This package (`aurum`) provides functions to query a CPRD Aurum database on a local or remote MySQL server. It uses the dbplyr package (part of the tidyverse) to translate dplyr code into SQL. Analyses and outputs are run/stored on the remote server.
 
+Documentation: <https://exeter-diabetes.github.io/CPRD-analysis-package/>
 
 ## Installation
 
-You can install the `Exeter_Diabetes_aurum_package` from [GitHub](https://github.com/) with:
+You can install `aurum` from [GitHub](https://github.com/Exeter-Diabetes/CPRD-analysis-package) with:
 
 ``` r
 # install.packages("devtools")
-devtools::install_github("drkgyoung/Exeter_diabetes_aurum_package")
+devtools::install_github("Exeter-Diabetes/CPRD-analysis-package")
 ```
 
-## Configuration
+## Use
 
-### Setup
-
-Data and lookup MySQL tables are named as per data-raw/data-tables.yaml and data-raw/lookup-tables.yaml.
-
-As per vignettes/getting-started.Rmd, users must make a configuration text file containing username, password and server details to connect to the MySQL server. The example below will use CPRD Aurum data in a MySQL database called 'cprd_data' and store outputs in a database called 'cprd_analysis_dev'.
-
-```YAML
-default:
-  user: <mysql username>
-  password: <sql password>
-  server: "localhost"
-  port: 3306
-
-test-analysis:
-  dataDatabase: cprd_data
-  analysisDatabase: cprd_analysis_dev
-
-test-remote:
-  dataDatabase: cprd_data
-  analysisDatabase: cprd_analysis_dev
-  server: 127.0.0.1
-  port: 3307
-
-test-vpn:
-  dataDatabase: cprd_data
-  analysisDatabase: cprd_analysis_dev
-  server: <dbserver>
-  port: 3306
-```
-
-Use 'test-analysis' to connect to MySQL on a local server, 'test-remote' when to connect with MySQL on a remote server to which an SSH connection has been established, and 'test-vpn' to connect with MySQL on a remote server to which a VPN connection has been established.
-
-Users can then connect by running e.g.
+Users make a configuration text file (by default `~/.aurum.yaml`) containing username, password and server details to connect to the MySQL server. They can then connect by running e.g.
 
 ``` r
-cprd = CPRDData$new(cprdEnv = "test-remote",cprdConf = "~/.aurum.yaml")
+library(aurum)
+cprd = CPRDData$new(cprdEnv = "test-remote", cprdConf = "~/.aurum.yaml")
+
+# the CPRD tables as lazy dbplyr tables
+cprd$tables$patient
+
+# code lists stored in the database
+codesets = cprd$codesets()
+
+# an analysis: a set of tables in the analysis database with a common prefix
+analysis = cprd$analysis("my_study")
 ```
-where ~/.aurum.yaml is the configuration file detailed above.
 
-### Codelists
+Nothing here can be run without a connection to a MySQL server that holds the data.
 
-Codelists (e.g. of medcodeids or prodcodeids) for use with CPRD Aurum can be added and deleted from MySQL as outlined in vignettes/loading-and-using-codesets.Rmd. Codelists developed by the Exeter Diabetes team can be found at [CPRD-Codelists](https://github.com/Exeter-Diabetes/CPRD-Codelists).
+## Articles
 
-### Analysis functions
+* [Getting started](https://exeter-diabetes.github.io/CPRD-analysis-package/articles/getting-started.html): the configuration file and connecting to the database.
+* [Loading and using code sets](https://exeter-diabetes.github.io/CPRD-analysis-package/articles/loading-and-using-codesets.html): adding, deleting and using codelists (e.g. of medcodeids or prodcodeids). Codelists developed by the Exeter Diabetes team can be found at [CPRD-Codelists](https://github.com/Exeter-Diabetes/CPRD-Codelists).
+* [Setting up an analysis](https://exeter-diabetes.github.io/CPRD-analysis-package/articles/setting-up-an-analysis.html): making an analysis and storing results as tables with `cached()`.
+* [Building tables with cached2()](https://exeter-diabetes.github.io/CPRD-analysis-package/articles/building-tables-with-cached2.html): storing tables with a build log, so a stored table is only reused when it is complete and up to date.
+* [Setting up the database](https://exeter-diabetes.github.io/CPRD-analysis-package/articles/setting-up-the-database.html): for administrators who load the CPRD data into MySQL. Data and lookup MySQL tables are named as per `data-raw/data-tables.yaml` and `data-raw/lookup-tables.yaml`.
 
-Analysis functions e.g. computing and caching results are stored in CPRDAnalysis.R and explained in vignettes/setting-up-an-analysis.Rmd. These can only be executed when connected to a MySQL server.
+All functions are listed in the [reference](https://exeter-diabetes.github.io/CPRD-analysis-package/reference/index.html).

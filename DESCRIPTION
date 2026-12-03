@@ -1,21 +1,32 @@
 Package: aurum
-Title: What the Package Does (One Line, Title Case)
+Title: Query CPRD Aurum Data on a MySQL Server
 Version: 0.0.0.9000
-Authors@R: 
-    person(given = "First",
-           family = "Last",
+Authors@R: c(
+    person(given = "Katie",
+           family = "Young",
+           role = "aut"),
+    person(given = "Pedro",
+           family = "Cardoso",
            role = c("aut", "cre"),
-           email = "first.last@example.com",
-           comment = c(ORCID = "YOUR-ORCID-ID"))
-Description: What the package does (one paragraph).
-License: What license it uses
+           email = "p.cardoso@exeter.ac.uk"))
+Description: Connects to CPRD Aurum primary care data and linked data held
+    in a MySQL database, and uses dbplyr to translate dplyr code into SQL that
+    runs on the server. Results are stored as tables in an analysis database,
+    with tools to load code sets and to build, reuse and track analysis tables.
+License: GPL-3
+URL: https://exeter-diabetes.github.io/CPRD-analysis-package/,
+    https://github.com/Exeter-Diabetes/CPRD-analysis-package
+BugReports: https://github.com/Exeter-Diabetes/CPRD-analysis-package/issues
 Encoding: UTF-8
 LazyData: true
 Suggests: 
     knitr,
     rmarkdown,
     testthat,
-    openssl
+    openssl,
+    pkgload,
+    processx,
+    rstudioapi
 VignetteBuilder: knitr
 Imports: 
     dplyr,

@@ -38,6 +38,7 @@ This function sets up a connection to the cprd data databse, and provides a set 
 \item \href{#method-CPRDAnalysis-lazySql}{\code{CPRDAnalysis$lazySql()}}
 \item \href{#method-CPRDAnalysis-delete}{\code{CPRDAnalysis$delete()}}
 \item \href{#method-CPRDAnalysis-cached}{\code{CPRDAnalysis$cached()}}
+\item \href{#method-CPRDAnalysis-cached2}{\code{CPRDAnalysis$cached2()}}
 \item \href{#method-CPRDAnalysis-print}{\code{CPRDAnalysis$print()}}
 \item \href{#method-CPRDAnalysis-clone}{\code{CPRDAnalysis$clone()}}
 }
@@ -182,6 +183,60 @@ compute a query or retrieve a precomputed query
 \item{\code{recompute}}{- force re-computation of the query}
 }
 \if{html}{\out{</div>}}
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-CPRDAnalysis-cached2"></a>}}
+\if{latex}{\out{\hypertarget{method-CPRDAnalysis-cached2}{}}}
+\subsection{Method \code{cached2()}}{
+compute a query or retrieve a precomputed query, with a build log.
+The table is built under a temporary name by one server-side call and swapped in when complete, so a half-built table is never used.
+Every build is recorded in a log table (default \code{cached2_log}) with the query fingerprint, the input tables and codelists it was built from, and a content id.
+An existing table is reused only if the query, its input tables and its codelists are unchanged; otherwise it is rebuilt.
+If an input table is itself out of date the call stops and names the script to run first.
+If another session is building the same table with the same code the call waits for it.
+Not covered: code that was edited but not run; changes to the raw data tables; input tables written without backquotes in raw SQL.
+A dbplyr update that rewords the SQL makes the next call stop and ask for recompute = TRUE.
+There is no dry-run or warn-only mode.
+Options: aurum.cached2.poll_seconds (30), aurum.cached2.log_table, aurum.cached2.procedure, aurum.cached2.codesets_table, aurum.cached2.script.
+Handle mode: with the table name as the only argument, e.g. \code{ohains <- analysis$cached2("ohains")}, an existing table is opened without building (no other argument is accepted).
+It stops if the table does not exist or if the tables or codelists it was built from have changed, and waits if the table is being built.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{CPRDAnalysis$cached2(
+  queryDf,
+  name,
+  indexes = list(),
+  unique_indexes = list(),
+  engine = "MyISAM",
+  allow_empty = FALSE,
+  recompute = FALSE,
+  adopt = FALSE
+)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{queryDf}}{- a dplyr query dataframe, or the analysis local identifier on its own (handle mode)}
+
+\item{\code{name}}{- the analysis local identifier}
+
+\item{\code{indexes}}{- columns to index, as in dplyr::compute (a character vector, or a list of character vectors for composite indexes)}
+
+\item{\code{unique_indexes}}{- columns to index uniquely, same forms as indexes}
+
+\item{\code{engine}}{- the storage engine of the table}
+
+\item{\code{allow_empty}}{- keep a table with 0 rows (the default is to stop and keep nothing)}
+
+\item{\code{recompute}}{- force re-computation of the query (also replaces a table that has no build record)}
+
+\item{\code{adopt}}{- keep an existing table that has no build record (e.g. made by cached()) and record it as it is}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+a lazy dataframe pointing to the table
 }
 }
 \if{html}{\out{<hr>}}

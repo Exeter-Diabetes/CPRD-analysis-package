@@ -16,12 +16,14 @@ knitr::opts_chunk$set(
 
 # Notes
 
-Server names and addresses (<dbservername>, <dbserver>, <jumphost>) have been redacted for security reasons - ask KGY or look at private Github repo https://github.com/drkgyoung/CPRD_Aurum/R package archive and scripts/vignettes/getting-started.Rmd for details
+Server names and addresses (`<dbservername>`, `<dbserver>`, `<jumphost>`) have been redacted for security reasons - ask KGY or look at private Github repo https://github.com/drkgyoung/CPRD_Aurum/R package archive and scripts/vignettes/getting-started.Rmd for details
+
+The code on this page needs a connection to the database, so it is shown but not run here.
 
 
 # Configuration and environments
 
-Configuration is stored in a private file in the users account on <dbservername> - which by default is named `~/.aurum.yaml`. 
+Configuration is stored in a private file in the users account on `<dbservername>` - which by default is named `~/.aurum.yaml`. 
 
 The aurum database is connected to via the mysql driver which needs a bit of configuration, in terms of username, password and server. 
 The config file also defines the possible CPRD environments you will be using, e.g. `analysis` or `test-analysis`. 
@@ -33,7 +35,7 @@ default:
   user: <your cprd database username>
   password: <your cprd database password>
   server: "localhost"
-  port: 3306  
+  port: <mysql port>
   sessionConfig:
     SESSION default_storage_engine: "MyISAM"
   
@@ -46,13 +48,15 @@ test-analysis:
   analysisDatabase: cprd_analysis_dev
 ```
 
+`<mysql port>` is the port the MySQL server listens on (a number, no quotes).
+
 In general for the `dataDatabase` you will want to use `cprd_data`, as ` cprd_data_dev` is really for testing the load process, and will not contain a complete data set.
 For the `analysisDatabase` you may wish to use `cprd_analysis_dev` while building an analysis and `cprd_analysis` when you think you have a stable approach and want to run it.
 In this example both are defined and can be selected when the connection to CPRD is made.
 
 ### Different connections
 
-The example above assumes all R analysis is running on <dbservername>, as well as any database queries the R analysis entails. This may or may not be desirable, depending on what your connection to <dbservername> is like.
+The example above assumes all R analysis is running on `<dbservername>`, as well as any database queries the R analysis entails. This may or may not be desirable, depending on what your connection to `<dbservername>` is like.
 Over a lower bandwidth connection, e.g. for remotely testing the analysis over an SSH tunnel you can combine this `~/.aurum.yaml` config
 
 ```YAML
@@ -60,7 +64,7 @@ test-remote:
   dataDatabase: cprd_data
   analysisDatabase: cprd_analysis_dev
   server: 127.0.0.1
-  port: 3307
+  port: <local port>
 ```
 
 with this SSH configuration (`~/.ssh/config`)
@@ -72,12 +76,14 @@ host <servername>
     Cipher chacha20-poly1305@openssh.com
     ForwardX11 yes
     Compression yes
-    LocalForward 3307 127.0.0.1:3306
+    LocalForward <local port> 127.0.0.1:<mysql port>
 
 Host *
     ServerAliveInterval 15
     ServerAliveCountMax 4
 ```
+
+`<local port>` is any free port on your own computer. It must be the same number in both files. The tunnel is open while you are logged in with `ssh <servername>`.
 
 If you are using VPN it should be possible to do the same thing with:
 
@@ -86,7 +92,7 @@ test-vpn:
   dataDatabase: cprd_data
   analysisDatabase: cprd_analysis_dev
   server: <dbserver>
-  port: 3306
+  port: <mysql port>
 ```
 
 ### Session config
@@ -118,9 +124,9 @@ options("cprd.environment"="test-analysis")
 
 ## Connecting to the aurum database
 
-To connect to the aurum database you first neeed to load this library
+To connect to the aurum database you first need to load this library
 
-```{r setup}
+```{r setup, eval=FALSE}
 here::i_am("vignettes/getting-started.Rmd")
 library(tidyverse)
 
@@ -142,7 +148,7 @@ devtools::load_all(here::here())
 
 Then you need to make the connection
 
-```{r}
+```{r eval=FALSE}
 
 # Connect using the defaults defined in the options above
 # cprd = CPRDData$new()
@@ -154,7 +160,7 @@ cprd = CPRDData$new(cprdEnv = "test-remote",cprdConf = "~/.aurum.yaml")
 
 The `cprd` object contains a range of options for interacting with the database. The main point of it though is to lazily access the tables in the database as a set of `dbplyr` tables
 
-```{r}
+```{r eval=FALSE}
 # list out all the tables:
 names(cprd$tables)
 
@@ -169,7 +175,7 @@ cprd$tables$problem %>% glimpse()
 
 Best practice is to disconnect from the cprd database. This will be automatically done when the `cprd` object is removed, but should also happen if the script terminates. It is possible the `cprd` connection gets lost when inactive for a long time (although I hope I fixed that). In any of these cases 
 
-```{r}
+```{r eval=FALSE}
 rm(cprd)
 ```
 
@@ -186,3 +192,8 @@ c(
 #names(aurum::analysisSql$tables)
 ```
 
+## Next steps
+
+* `vignette("loading-and-using-codesets")`: load code lists and use them in queries.
+* `vignette("setting-up-an-analysis")`: make an analysis and store tables with `cached()`.
+* `vignette("building-tables-with-cached2")`: store tables with `cached2()`, which checks that a stored table is complete and up to date.

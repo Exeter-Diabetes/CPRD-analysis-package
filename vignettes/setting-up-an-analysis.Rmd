@@ -2,7 +2,7 @@
 title: "Setting up an analysis"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting started}
+  %\VignetteIndexEntry{Setting up an analysis}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -16,10 +16,10 @@ knitr::opts_chunk$set(
 
 ## Connect to CPRD and Codesets
 
-See "getting started", and "loading and using codesets".
+See `vignette("getting-started")` and `vignette("loading-and-using-codesets")`. The code on this page needs a connection to the database, so it is shown but not run here.
 
-```{r setup}
-here::i_am("vignettes/loading-and-using-codesets.Rmd")
+```{r setup, eval=FALSE}
+here::i_am("vignettes/setting-up-an-analysis.Rmd")
 library(tidyverse)
 
 # load the aurum library
@@ -37,7 +37,7 @@ devtools::load_all(here::here())
 
 Initialise the connection
 
-```{r}
+```{r eval=FALSE}
 cprd = CPRDData$new(cprdEnv = "test-remote",cprdConf = "~/.aurum.yaml")
 codesets = cprd$codesets()
 codes = codesets$getAllCodeSetVersion(v = "0.3.0")
@@ -51,7 +51,7 @@ conn = cprd$.con
 Each analysis will have its own set of tables in the analysis database. Setting up or loading an analysis is a question of calling `cprd$analysis(...)` with a table name. Convention suggests this should be a
 lowercase name with underscores, but anything compatible with being part of a MySQL table name should work.
 
-```{r}
+```{r eval=FALSE}
 # This will connect to an existing analysis
 analysis = cprd$analysis("test_analysis")
 ```
@@ -60,15 +60,17 @@ analysis = cprd$analysis("test_analysis")
 
 Caching data in the progress of an analysis and re-using the cached versions is a question of:
 
-```{r}
+```{r eval=FALSE}
 testCache = codes$all_diabetes_medcodes %>% analysis$cached("tmp_diab_medcodes")
 ```
 
 Sometimes forcing recalculation of a cached item is needed, which can be achieved with the recompute flag:
 
-```{r}
+```{r eval=FALSE}
 testCache = codes$all_diabetes_medcodes %>% analysis$cached("tmp_diab_medcodes", recompute = TRUE)
 ```
+
+`cached()` reuses any table that already has that name. It does not check that the table is complete or that it was made by the current code. `cached2()` does: see `vignette("building-tables-with-cached2")`.
 
 ## Deleting an analysis
 
@@ -91,18 +93,19 @@ A cohort is a list of patient ids with an inception date and a censoring date.
 ### 'VALID DATE' definition
 
 A valid date is one which fulfils all of the following:
+
 * No earlier than the patient's month of birth (Patient.mob and Patient.yob needed) or year of birth if month of birth missing - prescriptions and (HbA1c) test results shouldn't be backdated so should only get these for non-test medcodes
 * No later than the patient's date of death (use Patient.cprd_ddate, some are missing Patient.emis_ddate)
 * No later than the registration end date (Patient.regenddate)
 * No later than the date of data collection from the Practice (Practice.lcd)
 
-```{r}
+```{r eval=FALSE}
 
 # This is a dplyr style function and not the easiest example to start with
 # this is worth reading: https://dbplyr.tidyverse.org/articles/sql-translation.html
 # and this https://adv-r.hadley.nz/quasiquotation.html
 # this function basically using symbols to refer to columns constructs the SQL to do this operation but does not execute it.
-# the end result of applying this function to a query is to construct a more complex query that will be executed on slade
+# the end result of applying this function to a query is to construct a more complex query that will be executed on the database server
 # although this is native R code translated to SQL it can also include 
 excludeInvalidDates = function(query, dateCol, patidCol = "patid", patient = cprd$tables$patient, practice = cprd$tables$practice) {
   
@@ -158,23 +161,26 @@ debugging R -> SQL conversion can be tricky. One handy trick is to run a snippet
 More details on how to do this are here: https://bookdown.org/yihui/rmarkdown/language-engines.html
 For example, in the code above the `pmin(...)` call is translated to SQL that does not directly handle NULL values, and hence the need for the `ifelse(...)` statements, this is a non-standard feature of MySQL:
 
-```{sql, connection = conn}
+```{sql, connection = "conn", eval=FALSE}
 SELECT LEAST(CAST('2021-01-01' AS DATE), CAST('2020-1-1' AS DATE),  CAST(NULL AS DATE)) AS test;
 ```
 
 General notes:
+
 * Sometimes we'll need to match on missing values - not here but wondering how to do: could include "" in the .txt files, but will they be NULL in MySQL/NA in R?
 
 ### DEFINITION OF (T1 OR T2) DIABETES DIAGNOSIS
 
 Include patients who fulfil all of the following:
+
 * Have '1' in Patient.acceptable
 * Have a diabetes QOF medcode ("/Diabetes qof codes/diabetes_qof_medcodes.txt") in Observation.medcodeid with a valid date (see below)
 
 Exclude patients who:
+
 * Have a diabetes exclusion medcode ("/Diabetes exclusion codes/diabetes_exclusion_medcodes.txt") in Observation.medcodeid with any date
 
-```{r}
+```{r eval=FALSE}
 
 # This hopefully is a more straightforward example
 # first deal with the specific inclusion/exclusion criteria
@@ -217,7 +223,7 @@ but unfortunately this is not generally possible from within R, as R will hang w
 
 The query above is getting pretty complicated and maybe could take a long type to calculate each time we want to use it. Forcing dplyr to compute the result and store it in a named table
 
-```{r}
+```{r eval=FALSE}
 # TODO: put this into the CPRD analysis functions.
 # allow analysis to store permanent tables and reload them at startup.
 t1t2computed = t1t2 %>% analysis$cached("t1t2_candidates", unique_indexes="patid")
@@ -234,12 +240,13 @@ t1t2computed %>% head(10)
 ## DEFINING T1 vs T2 IN THE ABOVE COHORT
 
 Type 1 if fulfils both of:
+
 * At least one prescription for insulin ("/Diabetes drugs/insulin_prodcodes.txt")
 * Number of Type 1 specific medcodes >2x number of Type 2 specific medcodes ("/Diabetes type codes/type_specific_medcodes.txt" has both Type 1 specific and Type 2 specific codes)
 
 Otherwise = Type 2
 
-```{r}
+```{r eval=FALSE}
 # Type specific medcodes has an extra bit of metadata in it. Read combined list in as text
 tmp = readr::read_tsv(here::here("Codelists and rules/Diabetes and HbA1c codelists/Diabetes type codes/type_specific_medcodes.txt"),col_types = cols(.default = col_character()))
 
@@ -319,18 +326,18 @@ isType1Feature %>% group_by(value) %>% count()
 Diagnosis date defined as the earliest of:
 
 * Any diabetes medcode ("/All diabetes medcodes/all_diabetes_medcodes.txt") in Observation.medcodeid with a valid date (see below)
-EXCLUDE those with obstypeid==4 ('Family history')
+  EXCLUDE those with obstypeid==4 ('Family history')
 
 * Any diabetes drug (insulin or non-insulin) prodcode ("/Diabetes drugs/non_ins_prodcodes.txt" and "/Diabetes drugs/insulin_prodcodes.txt") in Drug Issue.prodcodeid with a valid date (see below)
 
 * Any HbA1c test >47.5 mmol/mol with a valid date (see below) in Observation
-** HbA1c medcodes are in "/HbA1c codes and units/hba1c_medcodes.txt"; match on Observation.medcodeid
-** Also need to look at Observation.testvalue
-*** If testvalue <=20, assume in % units and convert to mmol/mol using (x-2.152)/0.09148
-*** If testvalue >20, assume in mmol/mol units and keep as is
-** Ignore results where (mmol/mol) value is <20 or >195 (lower limit not relevant here as only interested in those >47.5 mmol/mol)
+    * HbA1c medcodes are in "/HbA1c codes and units/hba1c_medcodes.txt"; match on Observation.medcodeid
+    * Also need to look at Observation.testvalue
+        * If testvalue <=20, assume in % units and convert to mmol/mol using (x-2.152)/0.09148
+        * If testvalue >20, assume in mmol/mol units and keep as is
+    * Ignore results where (mmol/mol) value is <20 or >195 (lower limit not relevant here as only interested in those >47.5 mmol/mol)
 
-```{r}
+```{r eval=FALSE}
 
 # any diabetes medcode
 anyDiab = cprd$tables$observation %>% 
@@ -376,7 +383,7 @@ If diagnosis date is within 91 of start of registration, add flag to indicate th
 
 ## Calculate and store result
 
-```{r}
+```{r eval=FALSE}
 
 
 ```
@@ -384,7 +391,7 @@ If diagnosis date is within 91 of start of registration, add flag to indicate th
 
 ## Tidy up
 
-```{r}
+```{r eval=FALSE}
 cprd$finalize()
 rm(cprd)
 ```

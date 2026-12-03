@@ -113,6 +113,37 @@ CPRDAnalysis = R6::R6Class("CPRDAnalysis", inherit = AbstractCPRDConnection, pub
     
   },
   
+  #' @description compute a query or retrieve a precomputed query, with a build log.
+  #' The table is built under a temporary name by one server-side call and swapped in when complete, so a half-built table is never used.
+  #' Every build is recorded in a log table (default `cached2_log`) with the query fingerprint, the input tables and codelists it was built from, and a content id.
+  #' An existing table is reused only if the query, its input tables and its codelists are unchanged; otherwise it is rebuilt.
+  #' If an input table is itself out of date the call stops and names the script to run first.
+  #' If another session is building the same table with the same code the call waits for it.
+  #' Not covered: code that was edited but not run; changes to the raw data tables; input tables written without backquotes in raw SQL.
+  #' A dbplyr update that rewords the SQL makes the next call stop and ask for recompute = TRUE.
+  #' There is no dry-run or warn-only mode.
+  #' Options: aurum.cached2.poll_seconds (30), aurum.cached2.log_table, aurum.cached2.procedure, aurum.cached2.codesets_table, aurum.cached2.script.
+  #' Handle mode: with the table name as the only argument, e.g. `ohains <- analysis$cached2("ohains")`, an existing table is opened without building (no other argument is accepted).
+  #' It stops if the table does not exist or if the tables or codelists it was built from have changed, and waits if the table is being built.
+  #' @param queryDf - a dplyr query dataframe, or the analysis local identifier on its own (handle mode)
+  #' @param name - the analysis local identifier
+  #' @param indexes - columns to index, as in dplyr::compute (a character vector, or a list of character vectors for composite indexes)
+  #' @param unique_indexes - columns to index uniquely, same forms as indexes
+  #' @param engine - the storage engine of the table
+  #' @param allow_empty - keep a table with 0 rows (the default is to stop and keep nothing)
+  #' @param recompute - force re-computation of the query (also replaces a table that has no build record)
+  #' @param adopt - keep an existing table that has no build record (e.g. made by cached()) and record it as it is
+  #' @return a lazy dataframe pointing to the table
+  cached2 = function(queryDf, name, indexes=list(), unique_indexes=list(), engine="MyISAM", allow_empty=FALSE, recompute=FALSE, adopt=FALSE) {
+    if (c2_is_handle_call(queryDf, missing(name))) {
+      c2_handle_only_name(c(indexes=!missing(indexes), unique_indexes=!missing(unique_indexes), engine=!missing(engine),
+                            allow_empty=!missing(allow_empty), recompute=!missing(recompute), adopt=!missing(adopt)))
+      return(c2_handle(self$.con, self$.analysisDb, self$name, queryDf))
+    }
+    c2_cached2(self$.con, self$.analysisDb, self$name, queryDf, name, indexes=indexes, unique_indexes=unique_indexes, engine=engine,
+               allow_empty=allow_empty, recompute=recompute, adopt=adopt)
+  },
+
 
   #' @description
   #' Prints the database connection information.

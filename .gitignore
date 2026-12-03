@@ -39,3 +39,6 @@ vignettes/*.pdf
 .Renviron
 .Rproj.user
 inst/doc
+
+# pkgdown site (built on GitHub)
+/docs/

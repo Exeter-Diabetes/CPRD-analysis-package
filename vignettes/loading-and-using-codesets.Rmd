@@ -16,9 +16,9 @@ knitr::opts_chunk$set(
 
 ## Connect to CPRD
 
-See "getting started".
+See `vignette("getting-started")`. The code on this page needs a connection to the database, so it is shown but not run here.
 
-```{r setup}
+```{r setup, eval=FALSE}
 here::i_am("vignettes/loading-and-using-codesets.Rmd")
 library(tidyverse)
 
@@ -43,7 +43,7 @@ cprd = CPRDData$new(cprdEnv = "test-remote",cprdConf = "~/.aurum.yaml")
 
 Once the `cprd` connection is established we can get the pointer to the `codesets` object which contains references to codesets. and see what is available.
 
-```{r}
+```{r eval=FALSE}
 codesets = cprd$codesets()
 codesets$listCodeSets()
 ```
@@ -56,7 +56,7 @@ When using cprd code lists in R it is important that the code columns are either
 
 In this example we load a code set from disk and the resulting code set will be stored in the `aurum` analysis database with the name - `all diabetes` and the version `test`.
 
-```{r}
+```{r eval=FALSE}
 # read code lists in with the code column as a character otherwise we may get rounding errors in the code
 diabetesCodelist = readr::read_tsv(
   here::here("Codelists and rules/Diabetes and HbA1c codelists/All diabetes medcodes/all_diabetes_medcodes.txt"),
@@ -70,7 +70,7 @@ codesets$listCodeSets()
 
 This deletes all code sets with this name. there is also a `codesets$deleteCodeSetVersion(name, version)` equivalent.
 
-```{r}
+```{r eval=FALSE}
 tmp = codesets$getCodeSet("all diabetes")
 codesets$deleteCodeSet("all diabetes")
 ```
@@ -79,7 +79,7 @@ codesets$deleteCodeSet("all diabetes")
 
 Loading more than one the code sets into the database is also possible. In this case the loaded codesets will be named after the terminal part of their file path. This searches the file hierarchy for `txt` files containing a `medcodeid` or other compatible column. All matched codesets will be loaded 
 
-```{r}
+```{r eval=FALSE}
 
 codesets$loadAll(
   paths = c(
@@ -100,14 +100,14 @@ codesets$listCodeSets()
 
 Using a code set requires `codesets$getCodeSetDetails(...)` if you want the codes and the names, or `codesets$getCodeSet(...)` for just the codes
 
-```{r}
+```{r eval=FALSE}
 # getting the full details is really for human checking
 codesets$getCodeSetDetails("insulin_prodcodes",version = "0.3.0") %>% glimpse()
 ```
 
 getting just the codes is useful when you want to use them for some part of your analysis
 
-```{r}
+```{r eval=FALSE}
 insProd = codesets$getCodeSet("insulin_prodcodes")
 insProd %>% glimpse()
 
@@ -115,7 +115,7 @@ insProd %>% glimpse()
 
 The `insProd` variable is now a pointer to a table (well query really) in MySQL. This can be used as part of a dplyr query. For example this query pulls all the patients who have an insulin prodcode in their drugIssues:
 
-```{r}
+```{r eval=FALSE}
 
 cprd$tables$drugIssue %>% inner_join(insProd) %>% glimpse()
 
@@ -126,7 +126,7 @@ The results of this query is not fully calculated or stored by default. It will 
 We can grab all of the codesets of a given version into a list at once using the following. This has the advantage that RStudio will give you automatic code completion on this list.
 
 
-```{r}
+```{r eval=FALSE}
 
 codes = codesets$getAllCodeSetVersion(version = "0.3.0")
 
@@ -135,7 +135,7 @@ codes = codesets$getAllCodeSetVersion(version = "0.3.0")
 
 Disconnecting wil try and remove all the components from the global environment that are linked to the database.
 
-```{r}
+```{r eval=FALSE}
 
 cprd$finalize()
 rm(cprd)

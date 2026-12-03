@@ -1,1 +1,77 @@
+url: https://exeter-diabetes.github.io/CPRD-analysis-package/
 destination: docs
+
+template:
+  bootstrap: 5
+
+repo:
+  url:
+    home: https://github.com/Exeter-Diabetes/CPRD-analysis-package/
+    source: https://github.com/Exeter-Diabetes/CPRD-analysis-package/blob/master/
+    issue: https://github.com/Exeter-Diabetes/CPRD-analysis-package/issues/
+
+home:
+  title: aurum - query a CPRD Aurum database from R
+  description: R package to query a CPRD Aurum MySQL database with dplyr, and to store analysis tables on the server.
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+  components:
+    intro:
+      text: Getting started
+      href: articles/getting-started.html
+    github:
+      icon: fab fa-github fa-lg
+      href: https://github.com/Exeter-Diabetes/CPRD-analysis-package/
+      aria-label: GitHub
+
+articles:
+- title: Getting started
+  navbar: Getting started
+  desc: The configuration file and connecting to the database.
+  contents:
+  - getting-started
+- title: Building tables
+  navbar: Building tables
+  desc: Making an analysis and storing query results as tables on the server.
+  contents:
+  - setting-up-an-analysis
+  - building-tables-with-cached2
+- title: Code sets
+  navbar: Code sets
+  desc: Loading code lists into the database and using them in queries.
+  contents:
+  - loading-and-using-codesets
+- title: Database setup (admins)
+  navbar: Database setup (admins)
+  desc: Loading the CPRD data into MySQL. Not needed to use the package.
+  contents:
+  - setting-up-the-database
+
+reference:
+- title: Connecting to the data
+  desc: The starting point. Opens the connection and gives access to the CPRD data tables.
+  contents:
+  - CPRDData
+- title: Building analysis tables
+  desc: An analysis is a set of tables with a common name prefix in the analysis database. Includes `cached()` and `cached2()`.
+  contents:
+  - CPRDAnalysis
+- title: Code sets
+  desc: Loading, listing and using code lists.
+  contents:
+  - CPRDCodeSets
+- title: Shared connection methods
+  desc: Methods that the three classes above have in common.
+  contents:
+  - AbstractCPRDConnection
+- title: Data objects
+  desc: Table definitions and naming conventions used by the package.
+  contents:
+  - dataSql
+  - lookupSql
+  - codeSetsSql
+  - analysisSql
+  - operationalSql
