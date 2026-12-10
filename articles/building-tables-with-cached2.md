@@ -523,8 +523,10 @@ log. The table is not made, the log row becomes `failed`, and the next
 call builds it again.
 
 Rows left as `building` by a session that went away, and temporary
-tables left behind (their names start with `c2tmp_` or `c2old_`), are
-cleaned up by the next build of the same table.
+tables left behind (their names start with `c2tmp_` or `c2old_`,
+followed by the first 49 characters of the table name, so a running
+build can be read in the process list), are cleaned up by the next build
+of the same table.
 
 ### Rebuilding a table that someone is reading
 

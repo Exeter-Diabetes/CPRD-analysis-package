@@ -866,8 +866,9 @@ the log row becomes <code>failed</code>, and the next call builds it
 again.</p>
 <p>Rows left as <code>building</code> by a session that went away, and
 temporary tables left behind (their names start with <code>c2tmp_</code>
-or <code>c2old_</code>), are cleaned up by the next build of the same
-table.</p>
+or <code>c2old_</code>, followed by the first 49 characters of the table
+name, so a running build can be read in the process list), are cleaned
+up by the next build of the same table.</p>
 </div>
 <div class="section level3">
 <h3 id="rebuilding-a-table-that-someone-is-reading">Rebuilding a table that someone is reading<a class="anchor" aria-label="anchor" href="#rebuilding-a-table-that-someone-is-reading"></a>
