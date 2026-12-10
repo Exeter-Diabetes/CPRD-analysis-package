@@ -85,14 +85,18 @@ test_that("a table name of 64 characters passes and 65 stops", {
   expect_error(c2_check_name(paste0(n64, "a")), "table name too long (65 characters, limit 64): mm_a", fixed = TRUE)
 })
 
-test_that("lock, temporary and old table names have a fixed length", {
+test_that("lock name has a fixed length; temporary and old names carry the table name, at most 64", {
   short = c2_names(db, "a")
   long = c2_names(db, paste0("mm_", strrep("a", 61)))
-  expect_identical(vapply(short, nchar, 1L), vapply(long, nchar, 1L))
-  expect_identical(unname(vapply(short, nchar, 1L)), c(40L, 22L, 22L))
+  long2 = c2_names(db, paste0("mm_", strrep("a", 60), "b"))
+  expect_identical(nchar(short$lock), nchar(long$lock))
   expect_match(short$lock, "^cached2_[0-9a-f]{32}$")
-  expect_match(short$tmp, "^c2tmp_[0-9a-f]{16}$")
+  expect_match(short$tmp, "^c2tmp_a_[0-9a-f]{8}$")
+  expect_identical(nchar(long$tmp), 64L)
+  expect_identical(substr(long$tmp, 7, 55), substr(paste0("mm_", strrep("a", 61)), 1, 49))
+  expect_false(identical(long$tmp, long2$tmp))   # same first 49 characters, hash keeps them apart
   expect_identical(sub("c2tmp_", "", short$tmp), sub("c2old_", "", short$old))
+  expect_identical(sub("c2tmp_", "", long$tmp), sub("c2old_", "", long$old))
   expect_false(identical(short$lock, long$lock))
   expect_identical(c2_names(db, "a"), short)
   # md5 as MySQL MD5() gives it

@@ -18,10 +18,11 @@ c2_md5 = function(x) {
   unname(tools::md5sum(f))
 }
 
-# lock, temporary and old table names: fixed length whatever the table name
+# lock name: fixed length; temporary and old table names: table name (first 49 characters, readable in the process list) + 8 hex, at most 64
 c2_names = function(db, table) {
   h = c2_md5(paste0(db, ".", table))
-  list(lock = paste0("cached2_", h), tmp = paste0("c2tmp_", substr(h, 1, 16)), old = paste0("c2old_", substr(h, 1, 16)))
+  tail = paste0(substr(table, 1, 49), "_", substr(h, 1, 8))
+  list(lock = paste0("cached2_", h), tmp = paste0("c2tmp_", tail), old = paste0("c2old_", tail))
 }
 
 c2_check_name = function(fullName) {
