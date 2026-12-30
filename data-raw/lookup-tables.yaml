@@ -213,7 +213,7 @@ tables:
     load: |
       LOAD DATA INFILE '{path}' IGNORE
       INTO TABLE {dataDb}.{commonDose}
-      FIELDS TERMINATED BY '\t'
+      FIELDS TERMINATED BY '\t' ESCAPED BY ''
       LINES TERMINATED BY '\r\n'
       IGNORE 1 LINES
       (dosageid, dosage_text, daily_dose, @orig_dose_number, @orig_dose_unit, dose_frequency, dose_interval, choice_of_dose, dose_max_average, change_dose, dose_duration)
@@ -232,7 +232,7 @@ tables:
     load: |
       LOAD DATA INFILE '{path}' IGNORE
       INTO TABLE {dataDb}.{consSource}
-      FIELDS TERMINATED BY '\t'
+      FIELDS TERMINATED BY '\t' ESCAPED BY ''
       LINES TERMINATED BY '\r\n'
       IGNORE 1 LINES
       (conssourceid, description);
@@ -317,7 +317,7 @@ tables:
     load: |
       LOAD DATA INFILE '{path}' IGNORE
       INTO TABLE {dataDb}.{numUnit}
-      FIELDS TERMINATED BY '\t'
+      FIELDS TERMINATED BY '\t' ESCAPED BY ''
       LINES TERMINATED BY '\r\n'
       IGNORE 1 LINES
       (numunitid, description);
@@ -584,7 +584,7 @@ tables:
       CHARSET=latin1 COLLATE=latin1_general_ci;
     load: |
       LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE cprd_data.rl_admimeth
+      INTO TABLE {dataDb}.rl_admimeth
       FIELDS TERMINATED BY '\t'
       LINES TERMINATED BY '\r\n'
       IGNORE 1 LINES
@@ -873,7 +873,7 @@ tables:
       description VARCHAR(200),
       modifier_4 VARCHAR(100),
       modifier_5 VARCHAR(100),
-      qualifiers VARCHAR(200),
+      qualifiers VARCHAR(400),
       gender_mask TINYINT,
       min_age TINYINT,
       max_age TINYINT,
@@ -884,8 +884,9 @@ tables:
     load: |
       LOAD DATA INFILE '{path}' IGNORE
       INTO TABLE {dataDb}.{icd10Dict}
+      CHARACTER SET utf8mb4
       FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\n'
+      LINES TERMINATED BY '\r\n'
       IGNORE 1 LINES
       (icd10, alt_code, usage_, usage_uk, description, @modifier_4, @modifier_5, @qualifiers, @gender_mask, @min_age, @max_age, @tree_description)
       SET modifier_4 = NULLIF(@modifier_4,''),
