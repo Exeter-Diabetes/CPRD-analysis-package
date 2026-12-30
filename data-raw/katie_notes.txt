@@ -18,8 +18,8 @@ I have bash file in CPRD/2024/MySQL loading to unzip and rezip
 Tables made:
 * All primary care tables, also all HES APC (not HES HRG), patient and practice IMD, and ONS death, plus lookups for these
 * Linkage tables and their lookups will be empty if data not provided but no errors
-* All these tables, plus patient_test, practice_test, observation_test and drug_issue_test and r_valid_date_lookup need to be present to connect via R
-* SQL scripts in data-raw to make above 5 tables
+* All these tables and r_valid_date_lookup need to be present to connect via R
+* SQL scripts in data-raw to make r_valid_date_lookup
 * patids_with_linkage is made but empty
 
 Data QC after loading:
@@ -31,12 +31,7 @@ Data QC after loading:
 Further work:
 * Decide whether any codelists need updating - medications might
 * Check numunitid changes for biomarkers if want to use EHRBiomarkr package? Between 2020 and 2024 seemed fine (no changes)
-
-
 * Check whether death data has decimal points in ICD10 codes or not (HES does) - in 2020 did, in 2024 didn't
-
-
-
 
 
 Need to check if any lookups have been updated, especially region!! (Check gender too)
