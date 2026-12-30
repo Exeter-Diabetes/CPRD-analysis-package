@@ -22,12 +22,6 @@ naming:
   sign: r_sign
   validDateLookup: r_valid_date_lookup
   visionToEmisMigrators: r_vision_to_emis_migrators
-  acpdisp: rl_acpdisp
-  acploc: rl_acploc
-  acpout: rl_acpout
-  acpplan: rl_acpplan
-  acpsour: rl_acpsour
-  acpspef: rl_acpspef
   admimeth: rl_admimeth
   admisorc: rl_admisorc
   ccadmisorc: rl_ccadmisorc
@@ -49,7 +43,6 @@ naming:
   mainspef: rl_mainspef
   nhs_indicator: rl_nhs_indicator
   opcs4Dict: rl_opcs4_dict
-  orgsup: rl_orgsup
   tretspef: rl_tretspef
   trustid: rl_trustid
   unitbedconfig: rl_unitbedconfig
@@ -98,12 +91,6 @@ paths:
   sign: "{refPath}/Sign.txt"
   validDateLookup: "{refPath}/valid_date_lookup.txt"
   visionToEmisMigrators: "{refPath}/VisionToEmisMigrators.txt"
-  acpdisp: "{refPath}/acpdisp.txt"
-  acploc: "{refPath}/acploc.txt"
-  acpout: "{refPath}/acpout.txt"
-  acpplan: "{refPath}/acpplan.txt"
-  acpsour: "{refPath}/acpsour.txt"
-  acpspef: "{refPath}/acpspef.txt"
   admimeth: "{refPath}/admimeth.txt"
   admisorc: "{refPath}/admisorc.txt"
   ccadmisorc: "{refPath}/ccadmisorc.txt"
@@ -125,7 +112,6 @@ paths:
   mainspef: "{refPath}/mainspef.txt"
   nhs_indicator: "{refPath}/nhs_indicator.txt"
   opcs4Dict: "{refPath}/opcs4_dict.txt"
-  orgsup: "{refPath}/orgsup.txt"
   tretspef: "{refPath}/tretspef.txt"
   trustid: "{refPath}/trustid.txt"
   unitbedconfig: "{refPath}/unitbedconfig.txt"
@@ -585,108 +571,6 @@ tables:
       SET gold_lcdate = STR_TO_DATE(@orig_gold_lcdate,'%d/%m/%Y'),
       emis_join_date = STR_TO_DATE(@orig_emis_join_date,'%d/%m/%Y'),
       emis_fdcdate = STR_TO_DATE(@orig_emis_fdcdate,'%d/%m/%Y');
-  acpdisp:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{acpdisp};
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{acpdisp}
-      (acpdisp TINYINT,
-      description VARCHAR(100),
-      PRIMARY KEY (acpdisp))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{acpdisp}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (acpdisp, description);
-  acploc:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{acploc}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{acploc}
-      (acploc TINYINT,
-      description VARCHAR(300),
-      PRIMARY KEY (acploc))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{acploc}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (acploc, description);
-  acpout:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{acpout}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{acpout}
-      (acpout TINYINT,
-      description VARCHAR(100),
-      PRIMARY KEY (acpout))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{acpout}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (acpout, description);
-  acpplan:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{acpplan}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{acpplan}
-      (acpplan TINYINT,
-      description VARCHAR(100),
-      PRIMARY KEY (acpplan))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{acpplan}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (acpplan, description);
-  acpsour:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{acpsour}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{acpsour}
-      (acpsour TINYINT,
-      description VARCHAR(200),
-      PRIMARY KEY (acpsour))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{acpsour}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (acpsour, description);
-  acpspef:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{acpspef}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{acpspef}
-      (acpspef CHAR(4),
-      description VARCHAR(100),
-      PRIMARY KEY (acpspef))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{acpspef}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (acpspef, description);
   admimeth:
     drop: |
       DROP TABLE IF EXISTS {dataDb}.{admimeth}
@@ -1063,23 +947,6 @@ tables:
       LINES TERMINATED BY '\r\n'
       IGNORE 1 LINES
       (code, opcs4, description);
-  orgsup:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{orgsup}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{orgsup}
-      (orgsup TINYINT,
-      description VARCHAR(100),
-      PRIMARY KEY (orgsup))
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci;
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{orgsup}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (orgsup, description);
   tretspef:
     drop: |
       DROP TABLE IF EXISTS {dataDb}.{tretspef}
