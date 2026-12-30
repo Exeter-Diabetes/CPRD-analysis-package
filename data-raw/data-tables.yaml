@@ -8,7 +8,6 @@ naming:
   referral: referral
   staff: staff
   patidsWithLinkage: patids_with_linkage
-  hesAcp: hes_acp
   hesCcare: hes_ccare
   hesDiagnosisEpi: hes_diagnosis_epi
   hesDiagnosisHosp: hes_diagnosis_hosp
@@ -579,60 +578,6 @@ tables:
       discharged = STR_TO_DATE(NULLIF(@discharged,''),'%Y/%m/%d'),
       OPCS=NULLIF(NULLIF(@OPCS,''), '&'),
       evdate = STR_TO_DATE(NULLIF(@evdate,''),'%Y/%m/%d')
-  hesAcp:
-    drop: |
-      DROP TABLE IF EXISTS {dataDb}.{hesAcp}
-    create: |
-      CREATE TABLE IF NOT EXISTS {dataDb}.{hesAcp}
-      (patid BIGINT UNSIGNED,
-      spno BIGINT UNSIGNED,
-      epikey BIGINT UNSIGNED,
-      epistart DATE,
-      epiend DATE,
-      eorder TINYINT,
-      epidur SMALLINT,
-      numacp TINYINT,
-      acpn TINYINT,
-      acpstar DATE,
-      acpend DATE,
-      acpdur SMALLINT,
-      intdays SMALLINT,
-      depdays SMALLINT,
-      acploc TINYINT,
-      acpsour TINYINT,
-      acpdisp TINYINT,
-      acpout TINYINT,
-      acpplan TINYINT,
-      acpspef CHAR(3),
-      orgsup TINYINT,
-      acpdqind CHAR(1),
-      primary_key INT PRIMARY KEY AUTO_INCREMENT)
-      ENGINE=MYISAM
-      CHARSET=latin1 COLLATE=latin1_general_ci
-    load: |
-      LOAD DATA INFILE '{path}' IGNORE
-      INTO TABLE {dataDb}.{hesAcp}
-      FIELDS TERMINATED BY '\t'
-      LINES TERMINATED BY '\r\n'
-      IGNORE 1 LINES
-      (patid, spno, epikey, @epistart, @epiend, eorder, @epidur, numacp, @acpn, @acpstar, @acpend, @acpdur, @intdays, @depdays, @acploc, @acpsour, @acpdisp, @acpout, @acpplan, @acpspef, @orgsup, @acpdqind)
-      SET epistart = STR_TO_DATE(@epistart,'%d/%m/%Y'),
-      epiend = STR_TO_DATE(NULLIF(@epiend,''),'%d/%m/%Y'),
-      epidur = NULLIF(@epidur,''),
-      acpn = IF(@acpn='' OR acpn='99',NULL,@acpn),
-      acpstar = STR_TO_DATE(NULLIF(@acpstar,''),'%d/%m/%Y'),
-      acpend = STR_TO_DATE(NULLIF(@acpend,''),'%d/%m/%Y'),
-      acpdur = NULLIF(@acpdur,''),
-      intdays = NULLIF(@intdays,''),
-      depdays = NULLIF(@depdays,''),
-      acploc = NULLIF(@acploc,''),
-      acpsour = IF(@acpsour='' OR @acpsour='0',NULL,@acpsour),
-      acpdisp = IF(@acpdisp='' OR @acpdisp='0',NULL,@acpdisp),
-      acpout = IF(@acpout='' OR @acpout='0',NULL,@acpout),
-      acpplan = IF(@acpplan='Y',1,IF(@acpplan='N',2,IF(@acpplan='',NULL,@acpplan))),
-      acpspef = IF(@acpspef='' OR @acpspef='0',NULL,@acpspef),
-      orgsup = NULLIF(@orgsup,''),
-      acpdqind = NULLIF(@acpdqind,'')
   hesCcare:
     drop: |
       DROP TABLE IF EXISTS {dataDb}.{hesCcare}
@@ -1034,29 +979,6 @@ indexes:
   - CREATE INDEX x_{hesProceduresEpi}_OPCS ON {dataDb}.{hesProceduresEpi} (OPCS);
   - CREATE INDEX x_{hesProceduresEpi}_evdate ON {dataDb}.{hesProceduresEpi} (evdate);
   - CREATE INDEX x_{hesProceduresEpi}_p_order ON {dataDb}.{hesProceduresEpi} (p_order);
-  # hesAcp
-  - CREATE INDEX x_{hesAcp}_patid ON {dataDb}.{hesAcp} (patid);
-  - CREATE INDEX x_{hesAcp}_spno ON {dataDb}.{hesAcp} (spno);
-  - CREATE INDEX x_{hesAcp}_epikey ON {dataDb}.{hesAcp} (epikey);
-  - CREATE INDEX x_{hesAcp}_epistart ON {dataDb}.{hesAcp} (epistart);
-  - CREATE INDEX x_{hesAcp}_epiend ON {dataDb}.{hesAcp} (epiend);
-  - CREATE INDEX x_{hesAcp}_eorder ON {dataDb}.{hesAcp} (eorder);
-  - CREATE INDEX x_{hesAcp}_epidur ON {dataDb}.{hesAcp} (epidur);
-  - CREATE INDEX x_{hesAcp}_numacp ON {dataDb}.{hesAcp} (numacp);
-  - CREATE INDEX x_{hesAcp}_acpn ON {dataDb}.{hesAcp} (acpn);
-  - CREATE INDEX x_{hesAcp}_acpstar ON {dataDb}.{hesAcp} (acpstar);
-  - CREATE INDEX x_{hesAcp}_acpend ON {dataDb}.{hesAcp} (acpend);
-  - CREATE INDEX x_{hesAcp}_acpdur ON {dataDb}.{hesAcp} (acpdur);
-  - CREATE INDEX x_{hesAcp}_intdays ON {dataDb}.{hesAcp} (intdays);
-  - CREATE INDEX x_{hesAcp}_depdays ON {dataDb}.{hesAcp} (depdays);
-  - CREATE INDEX x_{hesAcp}_acploc ON {dataDb}.{hesAcp} (acploc);
-  - CREATE INDEX x_{hesAcp}_acpsour ON {dataDb}.{hesAcp} (acpsour);
-  - CREATE INDEX x_{hesAcp}_acpdisp ON {dataDb}.{hesAcp} (acpdisp);
-  - CREATE INDEX x_{hesAcp}_acpout ON {dataDb}.{hesAcp} (acpout);
-  - CREATE INDEX x_{hesAcp}_acpplan ON {dataDb}.{hesAcp} (acpplan);
-  - CREATE INDEX x_{hesAcp}_acpspef ON {dataDb}.{hesAcp} (acpspef);
-  - CREATE INDEX x_{hesAcp}_orgsup ON {dataDb}.{hesAcp} (orgsup);
-  - CREATE INDEX x_{hesAcp}_acpdqind ON {dataDb}.{hesAcp} (acpdqind);
   # hesCcare
   - CREATE INDEX x_{hesCcare}_patid ON {dataDb}.{hesCcare} (patid);
   - CREATE INDEX x_{hesCcare}_spno ON {dataDb}.{hesCcare} (spno);
