@@ -7,7 +7,20 @@ library(tidyverse)
 library(aurum)
 rm(list=ls())
 
-cprd = CPRDData$new(cprdEnv = "cprd-mar26-full", cprdConf = "~/.aurum.yaml")
+#cprd = CPRDData$new(cprdEnv = "full-mar2026", cprdConf = "~/.aurum.yaml")
+
+CPRDPatientOnly <- R6::R6Class("CPRDPatientOnly", inherit = AbstractCPRDConnection, public = list(
+  tables = list(),
+  initialize = function(...) {
+    super$initialize(...)
+    self$tables$patient <- tbl(self$.con, dbplyr::in_schema(self$.dataDb, "patient"))
+  },
+  analysis = function(name) {
+    CPRDAnalysis$new(name, cprdData = self, cprdCodeSets = CPRDCodeSets$new(cprdData = self))
+  }
+))
+
+cprd = CPRDPatientOnly$new(cprdEnv = "full-mar2026", cprdConf = "~/.aurum.yaml")
 
 
 # Get raw death data (loaded manually into temporary_ons_death in the analysis database)
@@ -23,18 +36,20 @@ if ("pod_code" %in% colnames(death)) death <- death %>% rename(pod_cod=pod_code)
 
 # Number of distinct patids
 death %>% distinct(patid) %>% count()
+#7170889
 
 # Number with death date (will remove those without)
 death %>% filter(!is.na(reg_date_of_death)) %>% distinct(patid) %>% count()
+#7170825
 
-
-# Keep patients who are in the patient table (full download, so should be nearly everyone)
+# Remove patients not in main patient table - there are a few as we provided June 2025 IDs for linkage not March 2026
 death <- death %>% semi_join(cprd$tables$patient, by="patid")
 
 death %>% distinct(patid) %>% count()
+#6236627
 
 death %>% filter(!is.na(reg_date_of_death)) %>% distinct(patid) %>% count()
-
+#6236570
 
 # Choose reliable date of death for those with multiple dates, based on cprd_ddate/earliest date where cprd_ddate not available
 # Ignore other data associated with incorrect dates
@@ -93,7 +108,7 @@ interim_1 <- death_multiple_dates %>%
 
 interim_1 %>% distinct(patid) %>% count()
 # should be the same as the number with a death date above
-
+# 6236570
 
 
 # Still have multiple rows for some patients with identical reg date of death
@@ -174,7 +189,7 @@ icd9_secondary_causes_wide <- interim_1 %>%
   ungroup() %>%
   pivot_wider(id_cols="patid", names_from="id", values_from="value") %>%
   analysis$cached("icd9_secondary_causes_wide", unique_indexes="patid")
-# in 2024: max number of causes = 12
+# max number of causes = 14
 
 icd10_secondary_causes_wide <- interim_1 %>%
   select(patid, starts_with("s_cod_code")) %>%
@@ -190,7 +205,7 @@ icd10_secondary_causes_wide <- interim_1 %>%
   ungroup() %>%
   pivot_wider(id_cols="patid", names_from="id", values_from="value") %>%
   analysis$cached("icd10_secondary_causes_wide", unique_indexes="patid")
-# in 2024: max number of causes = 17
+# max number of causes = 15
 
 
 # Underlying cause of death
@@ -207,7 +222,7 @@ icd9_underlying_causes_wide <- interim_1 %>%
   ungroup() %>%
   pivot_wider(id_cols="patid", names_from="id", values_from="s_underlying_cod_icd9") %>%
   analysis$cached("icd9_underlying_causes_wide", unique_indexes="patid")
-# in 2024: max number of causes = 2
+# max number of causes = 2
   
 icd10_underlying_causes_wide <- interim_1 %>%
   select(patid, s_underlying_cod_icd10) %>%
@@ -222,7 +237,7 @@ icd10_underlying_causes_wide <- interim_1 %>%
   ungroup() %>%
   pivot_wider(id_cols="patid", names_from="id", values_from="s_underlying_cod_icd10") %>%
   analysis$cached("icd10_underlying_causes_wide", unique_indexes="patid")
-# in 2024: max number of causes = 3
+# max number of causes = 2
 
 
 final <- interim_1 %>%
@@ -238,6 +253,7 @@ final <- interim_1 %>%
 
 final  %>% count()
 # should be the same as the number with a death date above
+#6236570
 
 # Number of cause/underlying cause columns can change between releases - use these to update the index statements
 colnames(final)
