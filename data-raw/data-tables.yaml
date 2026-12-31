@@ -269,6 +269,8 @@ tables:
     create: |
       CREATE TABLE IF NOT EXISTS {dataDb}.{patidsWithLinkage}
       (patid BIGINT UNSIGNED NOT NULL,
+      hes_end_date DATE,
+      ons_death_end_date DATE,
       PRIMARY KEY (patid))
       ENGINE=MYISAM
       CHARSET=latin1 COLLATE=latin1_general_ci
