@@ -150,3 +150,23 @@ if(lcd is null,str_to_date('01/01/2099','%d/%m/%Y'),lcd)) as gp_end_date from
 create unique index x_patid_r_valid_date_lookup on cprd_jun24nondm_data.r_valid_date_lookup (patid);
 create index x_gp_end_date_r_valid_date_lookup on cprd_jun24nondm_data.r_valid_date_lookup (gp_end_date);
 
+
+
+# March 2026 full download (do without ONS linked data, and don't use cprd_ddate)
+
+SET ROLE 'role_full_admin';
+
+DROP TABLE IF EXISTS cprd_mar26_full_data.r_valid_date_lookup;
+
+CREATE TABLE cprd_mar26_full_data.r_valid_date_lookup ENGINE=MyISAM AS
+SELECT p.patid,
+       STR_TO_DATE(CONCAT('1/', IFNULL(p.mob, 1), '/', p.yob), '%d/%m/%Y') AS min_dob,
+       LEAST(IFNULL(p.regenddate, STR_TO_DATE('01/01/2099', '%d/%m/%Y')),
+             IFNULL(pr.lcd, STR_TO_DATE('01/01/2099', '%d/%m/%Y'))) AS gp_end_date
+FROM cprd_mar26_full_data.patient p
+LEFT JOIN cprd_mar26_full_data.practice pr ON p.pracid = pr.pracid;
+
+ALTER TABLE cprd_mar26_full_data.r_valid_date_lookup
+ADD UNIQUE INDEX x_patid_r_valid_date_lookup (patid),
+ADD INDEX x_gp_end_date_r_valid_date_lookup (gp_end_date);
+
